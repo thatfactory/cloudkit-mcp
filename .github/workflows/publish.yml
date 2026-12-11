@@ -14,7 +14,7 @@ concurrency:
 jobs:
   preflight:
     name: Resolve immutable release
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, macOS, ARM64]
     timeout-minutes: 5
     permissions:
       contents: read
