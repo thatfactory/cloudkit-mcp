@@ -1,19 +1,24 @@
-name: Swift Format
+name: Pull request formatting
 
 on:
   pull_request:
-  push:
     branches: [main]
+    types: [opened, synchronize, reopened]
 
 permissions:
   contents: read
 
 jobs:
   lint:
-    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: [self-hosted, macOS, ARM64]
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - run: AgentGuidelines/Scripts/swift_format.sh lint-strict Package.swift Sources Tests
+      - name: Log active toolchain
+        run: |
+          xcode-select -p
+          xcodebuild -version
+          xcrun swiftc --version
+      - run: AgentGuidelines/Scripts/swift_format.sh lint-strict Package.swift Sources Tests Scripts

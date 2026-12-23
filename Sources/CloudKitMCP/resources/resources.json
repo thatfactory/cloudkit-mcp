@@ -1,0 +1,28 @@
+{
+  "resources": [
+    {
+      "name": "capabilities",
+      "uri": "cloudkit://capabilities",
+      "description": "Packaged static CloudKit MCP safety and schema contract.",
+      "mimeType": "application/json"
+    },
+    {
+      "name": "profile-schema",
+      "uri": "cloudkit://schemas/profiles",
+      "description": "Packaged static CloudKit MCP safety and schema contract.",
+      "mimeType": "application/schema+json"
+    },
+    {
+      "name": "result-schema",
+      "uri": "cloudkit://schemas/result-envelope",
+      "description": "Packaged static CloudKit MCP safety and schema contract.",
+      "mimeType": "application/schema+json"
+    },
+    {
+      "name": "troubleshooting",
+      "uri": "cloudkit://troubleshooting",
+      "description": "Packaged static CloudKit MCP safety and schema contract.",
+      "mimeType": "text/markdown"
+    }
+  ]
+}

@@ -4,7 +4,7 @@ CloudKit MCP keeps non-secret startup policy in a profile file and secrets in a 
 
 ## Requirements
 
-- Node.js 24 or newer and a POSIX system for the built-in credential store.
+- macOS 26 or newer on Apple silicon or Intel, Node.js 24 or newer, and npm optional dependencies enabled.
 - A CloudKit container and credentials for each account view.
 - A local browser for automatic Post Message recovery. Headless systems can use manual import.
 
@@ -50,7 +50,7 @@ Record policy is deny-by-default:
 Run this in a private interactive terminal. Neither secret belongs in chat, command arguments, MCP arguments, or environment variables.
 
 ```sh
-npx --yes --package=@thatfactory/cloudkit-mcp@0.3.0 cloudkit-mcp auth import \
+npx --yes --package=@thatfactory/cloudkit-mcp@0.4.0 cloudkit-mcp auth import \
   --profile owner-development \
   --profiles /absolute/path/to/cloudkit-profiles.json \
   --credential-store /absolute/private/path/cloudkit-credentials
@@ -71,7 +71,7 @@ Import creates or explicitly replaces the selected owner-only slot, starts a new
 Safe local status is available without contacting Apple:
 
 ```sh
-npx --yes --package=@thatfactory/cloudkit-mcp@0.3.0 cloudkit-mcp auth status \
+npx --yes --package=@thatfactory/cloudkit-mcp@0.4.0 cloudkit-mcp auth status \
   --profile owner-development \
   --profiles /absolute/path/to/cloudkit-profiles.json \
   --credential-store /absolute/private/path/cloudkit-credentials
@@ -102,9 +102,9 @@ Use `recover_session` with `action: "cancel"` and the returned `attemptId` to ca
 
 For an API token restricted to specific origins, configure a permitted loopback origin and a fixed `serve --recovery-port <port>` matching it. The default port is ephemeral (`0`). The challenge carries the local page's actual origin. The connector does not change the API token's callback or origin settings. If that configuration cannot support a local Post Message flow, use `--recovery-mode manual` and hidden-terminal import.
 
-Missing API configuration, an unbound legacy principal, unsafe storage, or an unverifiable legacy lock requires local setup or repair. Existing version-one slots migrate under their lease. Update and restart every connector process sharing a store before using 0.3.0: older versions cannot read migrated version-two slots. Suspended slots retain the API configuration and principal binding, while consumed web tokens are removed. Proven-dead lock owners can be reclaimed; lock age alone never authorizes reuse.
+Missing API configuration, an unbound legacy principal, unsafe storage, or an unverifiable legacy lock requires local setup or repair. Existing version-one slots migrate under their lease. Stop every process sharing the store before changing versions. Both 0.3.0 and 0.4.0 can read version-two slots. Earlier releases cannot. Suspended slots retain the API configuration and principal binding, while consumed web tokens are removed. Proven-dead lock owners can be reclaimed; lock age alone never authorizes reuse.
 
-For immediate data inspection, read [Troubleshooting](../resources/troubleshooting.md). CloudKit Console's **Act As iCloud Account** is independent of the MCP session.
+For immediate data inspection, read [Troubleshooting](../Sources/CloudKitMCP/resources/troubleshooting.md). CloudKit Console's **Act As iCloud Account** is independent of the MCP session.
 
 ## Other authentication modes
 

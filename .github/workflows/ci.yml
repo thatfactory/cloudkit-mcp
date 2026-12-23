@@ -2,33 +2,60 @@ name: CI
 
 on:
   push:
-    branches: ['**']
+    branches: [main, '**']
 
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  check:
+  swift-format:
+    name: Swift Format
     runs-on: [self-hosted, macOS, ARM64]
-    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - name: Log active toolchain
+        run: |
+          xcode-select -p
+          xcodebuild -version
+          xcrun swiftc --version
+      - run: AgentGuidelines/Scripts/swift_format.sh lint-strict Package.swift Sources Tests Scripts
+
+  check:
+    name: check
+    runs-on: [self-hosted, macOS, ARM64]
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Log active toolchain
+        run: |
+          xcode-select -p
+          xcodebuild -version
+          xcrun swiftc --version
+      - run: AgentGuidelines/Scripts/validate_consumer_setup.swift
+      - run: AgentGuidelines/Scripts/validate_ci_runners.swift
+
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-          cache: npm
-      - run: AgentGuidelines/Scripts/validate_consumer_setup.swift
-      - run: npm ci
-      - run: npm run check
+          package-manager-cache: false
+      - run: npm ci --offline --omit=optional --ignore-scripts
+      - run: swift build --disable-automatic-resolution
+      - run: swift test --disable-automatic-resolution
+      - run: npm run smoke
 
   validate-review-policy:
     name: Validate Codex review policy
     runs-on: [self-hosted, macOS, ARM64]
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Validate latest Codex review policy
@@ -38,7 +65,7 @@ jobs:
 
   review-policy:
     name: Review policy
-    needs: [check, validate-review-policy]
+    needs: [swift-format, check, validate-review-policy]
     if: ${{ always() }}
     runs-on: [self-hosted, macOS, ARM64]
     permissions: {}
@@ -46,8 +73,4 @@ jobs:
       - name: Require CI to pass
         env:
           CI_PASSED: ${{ !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') && !contains(needs.*.result, 'skipped') }}
-        run: |
-          if [[ "$CI_PASSED" != "true" ]]; then
-            echo "::error::A CI job failed, was cancelled, or was skipped."
-            exit 1
-          fi
+        run: test "$CI_PASSED" = true

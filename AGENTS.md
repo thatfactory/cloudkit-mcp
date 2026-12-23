@@ -20,11 +20,11 @@ If the checkout is dirty, another worktree uses the branch, synchronization fail
 
 Read [README](README.md) and `package.json` for the supported interface and validation commands. Keep the connector read-only. Preserve account and session isolation, opaque handle ownership, pagination, and privacy-safe diagnostics. Never expose CloudKit credentials, record contents, account identifiers, or temporary URLs in source or logs. Use deterministic tests for maintenance; live-account activity requires an explicit task request.
 
-For authentication or account-data inspection, read `resources/troubleshooting.md`. Prefer CloudKit Console’s **Act As iCloud Account** when it answers the immediate inspection question; confirm the container, environment, intended account and acting-as banner. Console authentication is independent of the MCP credential store. Do not build temporary login helpers or modify schema solely for a read-only inspection.
+For authentication or account-data inspection, read `Sources/CloudKitMCP/resources/troubleshooting.md`. Prefer CloudKit Console’s **Act As iCloud Account** when it answers the immediate inspection question; confirm the container, environment, intended account and acting-as banner. Console authentication is independent of the MCP credential store. Do not build temporary login helpers or modify schema solely for a read-only inspection.
 
 ## CI runner
 
-Runner labels: `self-hosted`, `macOS`, `ARM64`. Trusted repository branch pushes publish the checks for each PR head. Review external contributions before placing the exact changes on a maintainer-controlled branch. Keep approval required for all external contributors and do not approve fork workflows on the persistent runner. The npm publish job uses a GitHub-hosted runner for OIDC trusted publishing.
+Runner labels: `self-hosted`, `macOS`, `ARM64`. Trusted repository branch pushes publish the checks for each PR head. Review external contributions before placing the exact changes on a maintainer-controlled branch. Keep approval required for all external contributors and do not approve fork workflows on the persistent runner. Only OIDC publication and native Intel verification use GitHub-hosted runners. See [Distribution](Documentation/Distribution.md) for staging and rollback.
 
 ## Implementation flow
 
@@ -41,7 +41,8 @@ Automatic Codex PR review is enabled. Use all PR authors and the opening/ready t
 ## MCP
 
 Decision: Implements
-Interface: CloudKitMCP registers get_context and read-only CloudKit diagnostics in Sources/CloudKitMCP/Server.swift.
+
+Interface: CloudKitMCP registers get_context and read-only CloudKit diagnostics in Sources/CloudKitMCP/Connector.swift.
 
 ## Shared guidelines
 
@@ -50,9 +51,7 @@ Read only the guides relevant to the task:
 - [Agent workflow](AgentGuidelines/Guidelines/AgentWorkflow.md)
 - [Swift](AgentGuidelines/Guidelines/Swift/Swift.md)
 - [Swift style](AgentGuidelines/Guidelines/Swift/SwiftStyle.md)
-- [SwiftUI](AgentGuidelines/Guidelines/Swift/SwiftUI.md)
 - [Swift format](AgentGuidelines/Guidelines/Swift/SwiftFormat.md)
-- [Localization](AgentGuidelines/Guidelines/Localization.md)
 - [Unit, integration and UI testing](AgentGuidelines/Guidelines/Testing/UnitTesting.md)
 - [Documentation](AgentGuidelines/Guidelines/Documentation.md)
 - [Logging](AgentGuidelines/Guidelines/Logging.md)
@@ -64,8 +63,6 @@ Read only the guides relevant to the task:
 - [Git repositories and SSH-first cloning](AgentGuidelines/Guidelines/Git/Repositories.md)
 - [GitHub pull requests](AgentGuidelines/Guidelines/GitHub/PullRequests.md)
 - [Xcode MCP and visual verification](AgentGuidelines/Guidelines/Xcode/MCP.md)
-- [Device Hub, physical devices, and simulators](AgentGuidelines/Guidelines/Xcode/DeviceInteraction.md)
-- [Xcode project settings](AgentGuidelines/Guidelines/Xcode/ProjectSettings.md)
 - [Xcode security audits](AgentGuidelines/Guidelines/Xcode/Security.md)
 
 <!-- BEGIN THATFACTORY RUNTIME OBSERVABILITY CONTRACT v1 -->
@@ -132,3 +129,9 @@ Batch accepted P0/P1 fixes, verify them locally, rerun affected checks, and disp
 
 Before merge, rerun the latest published review-policy check, confirm no required review is pending, no unresolved P0/P1 blocker remains, every thread is dispositioned and resolved, required checks pass on the current head, and existing human approval or merge authorization is satisfied. A bot thumbs-up is not a substitute for required GitHub approval. Opening a PR does not authorize merging it.
 <!-- END THATFACTORY PR LIFECYCLE CONTRACT v5 -->
+
+## Local implementation
+
+Use Swift 6.4 and macOS 26 or later. Sources live in `Sources/CloudKitMCP/`, tests in `Tests/CloudKitMCPTests/` and distribution automation in `Scripts/`. `Launcher/index.js` is the npm delivery entry point. Keep the Post Message page and browser JavaScript in the SwiftPM resource bundle. Keep all other runtime logic in Swift. The AppLogger subsystem is `com.thatfactory.cloudkit-mcp`, category `session`, prefix 🗄️. Keep credentials, account names, slot names and URLs out of events.
+
+Use [Dependencies](Documentation/Dependencies.md) for dependency scope. Run the validation commands in [Distribution](Documentation/Distribution.md) before handoff.
