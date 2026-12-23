@@ -1,4 +1,7 @@
 <p align="center">
+  <a href="https://developer.apple.com/swift/"><img alt="Swift Version" src="https://img.shields.io/badge/Swift-6.4-ea7a50.svg?logo=swift"></a>
+  <a href="https://developer.apple.com/xcode/"><img alt="Xcode Version" src="https://img.shields.io/badge/Xcode-27-50ace8.svg?logo=xcode"></a>
+  <a href="https://developer.apple.com/macos/"><img alt="Platforms" src="https://img.shields.io/badge/macOS-26%2B-lightgrey.svg?logo=apple"></a>
   <a href="https://www.npmjs.com/package/@thatfactory/cloudkit-mcp"><img alt="NPM" src="https://img.shields.io/npm/v/@thatfactory/cloudkit-mcp?logo=npm&logoColor=white"></a>
   <a href="https://developers.openai.com/codex/mcp"><img alt="Codex MCP" src="https://img.shields.io/badge/Codex-MCP-1F70C1.svg?logo=icloud&logoColor=white"></a>
   <a href="https://docs.anthropic.com/en/docs/claude-code/mcp"><img alt="Claude MCP" src="https://img.shields.io/badge/Claude-MCP-D97757.svg?logo=claude&logoColor=white"></a>
@@ -20,7 +23,7 @@ CloudKit MCP is especially useful for questions like:
 
 ## Quick start
 
-You need Node.js 24+, a CloudKit container, a non-secret profile file, and credentials for each account view you want to inspect. Initial web-user setup imports two separate secrets: the container/environment API token and an Apple-issued user-session token. The terminal hides both inputs; secrets never belong in chat or MCP arguments. Established sessions recover automatically through supported Apple Post Message sign-in, with the operator completing Apple prompts when needed.
+You need macOS 26+ on Apple silicon or Intel, Node.js 24+, a CloudKit container, a non-secret profile file, and credentials for each account view you want to inspect. Initial web-user setup imports two separate secrets: the container/environment API token and an Apple-issued user-session token. The terminal hides both inputs; secrets never belong in chat or MCP arguments. Established sessions recover automatically through supported Apple Post Message sign-in, with the operator completing Apple prompts when needed.
 
 See **[Setup](https://github.com/thatfactory/cloudkit-mcp/blob/main/Documentation/Setup.md)** for the profile format, credential import, and authentication modes.
 
@@ -30,7 +33,7 @@ Complete **Setup → Import credentials once** first. Then run this once, replac
 
 ```sh
 codex mcp add cloudkit -- \
-  npx --yes --package=@thatfactory/cloudkit-mcp@0.3.0 \
+  npx --yes --package=@thatfactory/cloudkit-mcp@0.4.0 \
   cloudkit-mcp serve \
   --profiles /absolute/path/to/cloudkit-profiles.json \
   --credential-store /absolute/private/path/cloudkit-credentials
@@ -42,7 +45,7 @@ Restart Codex after changing MCP configuration so the new server process is load
 
 ```sh
 claude mcp add cloudkit -- \
-  npx --yes --package=@thatfactory/cloudkit-mcp@0.3.0 \
+  npx --yes --package=@thatfactory/cloudkit-mcp@0.4.0 \
   cloudkit-mcp serve \
   --profiles /absolute/path/to/cloudkit-profiles.json \
   --credential-store /absolute/private/path/cloudkit-credentials
@@ -56,7 +59,7 @@ An expired or uncertain web-user session starts one automatic recovery attempt. 
 
 For an immediate check of another account’s private records, use **CloudKit Console → Act As iCloud Account → Open Sign In Window**. Confirm the intended container, environment, account, and acting-as banner. This is [Apple’s supported data-inspection workflow](https://developer.apple.com/videos/play/wwdc2022/10115/?time=163); its Console session is separate from MCP authentication.
 
-Read [Troubleshooting](https://github.com/thatfactory/cloudkit-mcp/blob/main/resources/troubleshooting.md) before building an authentication workaround or changing schema to inspect data. The same guidance ships in the npm package as `cloudkit://troubleshooting` and is advertised to MCP agents.
+Read [Troubleshooting](https://github.com/thatfactory/cloudkit-mcp/blob/main/Sources/CloudKitMCP/resources/troubleshooting.md) before building an authentication workaround or changing schema to inspect data. The same guidance ships in the npm package as `cloudkit://troubleshooting` and is advertised to MCP agents.
 
 ## What your agent can inspect
 
@@ -87,13 +90,22 @@ See **[Capabilities and limitations](https://github.com/thatfactory/cloudkit-mcp
 - “Read changes for this shared zone and explain what the returned coverage does and does not prove.”
 - “Check the available subscription structure without returning identifiers or notification payloads.”
 
+## Upgrading from 0.3.0
+
+Release 0.4.0 replaces the TypeScript implementation with prebuilt Swift executables. Keep npm optional dependencies enabled. The command, `dist/index.js` entry point, flags, tools, resources and store format remain available. Direct TypeScript module imports are no longer supported. Clients on other operating systems or earlier macOS versions should keep `@thatfactory/cloudkit-mcp@0.3.0` pinned. Stop all processes sharing a store before changing pins. See [Installation and rollback](https://github.com/thatfactory/cloudkit-mcp/blob/main/Documentation/Distribution.md) for platform selection, recovery and release verification.
+
 ## Development
 
+Use Swift 6.4 with Xcode 27 on macOS 26 or later.
+
 ```sh
-npm ci
+npm ci --offline --omit=optional --ignore-scripts
+AgentGuidelines/Scripts/swift_format.sh format-and-lint Package.swift Sources Tests Scripts
+swift build --disable-automatic-resolution
 npm run check
+npm run release:offline
 ```
 
-The full check covers schema and policy consistency, strict type checking, deterministic security and contract tests, a clean build, package-content verification, and installation/execution from a real tarball outside the checkout.
+Swift Testing covers policy and schema consistency, synthetic provider and storage behavior, and session recovery. Packaging checks install real tarballs outside the checkout. Run `npm run build` to prepare a checkout for `node dist/index.js`.
 
-Approved dependency exceptions are documented in **[Dependencies](https://github.com/thatfactory/cloudkit-mcp/blob/main/Documentation/Dependencies.md)**.
+See [Dependencies](https://github.com/thatfactory/cloudkit-mcp/blob/main/Documentation/Dependencies.md) for the approved dependency scope.
